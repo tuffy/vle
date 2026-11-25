@@ -25,23 +25,26 @@ enum YamlToken {
     #[regex(r#"\"([^\\\"]|\\.)*\""#)]
     #[regex(r"'([^\\']|\\.)*'")]
     String,
-    #[regex(r"[[:alpha:]][[:alpha:][:digit:]]*:")]
+    #[regex(r"[[:alpha:]][[:alpha:][:digit:]-]*:")]
     Name,
-    #[regex(r"[+-]?[0-9][0-9_]*")]
-    #[regex(r"[+-]?[0-9][0-9_]*\.[0-9_]+(e[+-][0-9]+)?")]
-    #[regex(r"[+-]?0[bB][0-1][0-1_]*")]
-    #[regex(r"[+-]?0[xX][0-9a-fA-F][0-9a-fA-F_]*")]
-    #[regex(r"[+-]?0[oO]?[0-7][0-7_]*")]
-    #[regex(r"[+-]?\.[iI][nN][fF]")]
-    #[regex(r"\.[nN][aA][nN]")]
+    #[regex(r"[+-]?[0-9][0-9_]*$")]
+    #[regex(r"[+-]?[0-9][0-9_]*\.[0-9_]+(e[+-][0-9]+)?$")]
+    #[regex(r"[+-]?0[bB][0-1][0-1_]*$")]
+    #[regex(r"[+-]?0[xX][0-9a-fA-F][0-9a-fA-F_]*$")]
+    #[regex(r"[+-]?0[oO]?[0-7][0-7_]*$")]
+    #[regex(r"[+-]?\.[iI][nN][fF]$")]
+    #[regex(r"\.[nN][aA][nN]$")]
     Number,
-    #[token("true")]
-    #[token("false")]
-    #[token("TRUE")]
-    #[token("FALSE")]
-    #[token("True")]
-    #[token("False")]
+    #[regex("true$")]
+    #[regex("false$")]
+    #[regex("TRUE$")]
+    #[regex("FALSE$")]
+    #[regex("True$")]
+    #[regex("False$")]
     Boolean,
+    #[regex("null$")]
+    #[regex("NULL$")]
+    Null,
 }
 
 impl TryFrom<YamlToken> for Highlight {
@@ -54,7 +57,7 @@ impl TryFrom<YamlToken> for Highlight {
             YamlToken::String => Ok(color::STRING),
             YamlToken::Name => Ok(Color::Magenta.into()),
             YamlToken::Number => Ok(color::NUMBER),
-            YamlToken::Boolean => Ok(color::KEYWORD),
+            YamlToken::Boolean | YamlToken::Null => Ok(color::KEYWORD),
         }
     }
 }
