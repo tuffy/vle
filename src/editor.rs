@@ -3121,6 +3121,7 @@ fn process_select_buffer(
         key!(Enter) => buffer_list
             .select_buffer(*index)
             .ok()
+            .inspect(|buf| set_title(buf))
             .map(|_| SelectBuffer::Finish),
         Event::Key(KeyEvent {
             code: KeyCode::Char(c),
@@ -3130,6 +3131,7 @@ fn process_select_buffer(
         }) => buffer_list
             .select_buffer(char_to_index(c)?)
             .ok()
+            .inspect(|buf| set_title(buf))
             .map(|_| SelectBuffer::Finish),
         keybind!(Save) => Some(SelectBuffer::SaveAll),
         keybind!(Find) => Some(SelectBuffer::FindAll),
@@ -4489,6 +4491,7 @@ impl MultiBuffer<'_> for Layout {
                 {
                     *match_idx = 0;
                     buffer.set_cursor(r.cursor());
+                    set_title(buffer);
                     BufferDeleted::BuffersRemain
                 } else {
                     // no next buffer to switch to
@@ -4601,6 +4604,7 @@ impl MultiBuffer<'_> for Layout {
                     {
                         *match_idx = prev_cursors.len() - 1;
                         buffer.set_cursor(r.cursor());
+                        set_title(buffer);
                     }
                 }
             }
@@ -4632,6 +4636,7 @@ impl MultiBuffer<'_> for Layout {
                 {
                     *match_idx = 0;
                     buffer.set_cursor(r.cursor());
+                    set_title(buffer);
                 }
             }
         }
