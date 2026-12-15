@@ -124,6 +124,8 @@ enum SqlToken {
     #[regex("'([^']|\\')*'")]
     #[regex(r#"\"([^\\\"]|\\.)*\""#)]
     String,
+    #[regex("--.*", allow_greedy = true)]
+    Comment,
 }
 
 impl TryFrom<SqlToken> for Highlight {
@@ -135,6 +137,7 @@ impl TryFrom<SqlToken> for Highlight {
             SqlToken::Type => Ok(color::TYPE),
             SqlToken::Flow => Ok(color::FLOW),
             SqlToken::String => Ok(color::STRING),
+            SqlToken::Comment => Ok(color::COMMENT),
         }
     }
 }
