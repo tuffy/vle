@@ -292,7 +292,7 @@ impl Source {
 }
 
 mod private {
-    use crate::buffer::{AltCursor, Buffer, MainCursor, MultiCursor, Toggle};
+    use crate::buffer::{AltCursor, Buffer, MainCursor, MultiCursor, Toggle, ensure_final_newline};
     use ratatui::text::Span;
     use std::borrow::Cow;
     use std::cell::{Ref, RefCell, RefMut};
@@ -307,11 +307,13 @@ mod private {
     }
 
     impl From<ropey::Rope> for Rope {
-        fn from(rope: ropey::Rope) -> Self {
+        fn from(mut rope: ropey::Rope) -> Self {
+            let saved = rope.clone();
+
             Self {
-                saved: rope.clone(),
+                modified: ensure_final_newline(&mut rope),
+                saved,
                 rope,
-                modified: false,
             }
         }
     }
@@ -970,12 +972,7 @@ impl Buffer {
             // (needs to be in its own block because we
             //  have to drop RopeHandle before saving)
             let mut rope = self.rope.get_mut();
-            let len_chars = rope.len_chars();
-            if let Some(last_char) = len_chars.checked_sub(1)
-                && rope.get_char(last_char) != Some('\n')
-            {
-                rope.insert_char(len_chars, '\n');
-            }
+            ensure_final_newline(&mut rope);
             self.source.save_data(&rope, self.endings)?
         };
         self.rope.save();
@@ -7393,6 +7390,20 @@ pub fn is_grapheme_part(c: char) -> bool {
     use unicode_width::UnicodeWidthChar;
 
     c.width() == Some(0)
+}
+
+/// Adds newline to end of rope if not already present
+/// and returns whether rope has been modified
+pub fn ensure_final_newline(rope: &mut ropey::Rope) -> bool {
+    let len_chars = rope.len_chars();
+    if let Some(last_char) = len_chars.checked_sub(1)
+        && rope.get_char(last_char) != Some('\n')
+    {
+        rope.insert_char(len_chars, '\n');
+        true
+    } else {
+        false
+    }
 }
 
 fn reorder<T: Ord>(x: T, y: T) -> (T, T) {
