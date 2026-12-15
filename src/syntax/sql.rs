@@ -6,7 +6,7 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
-use crate::define_syntax;
+use crate::{define_syntax, underliner};
 use crate::syntax::{Highlight, color};
 use logos::Logos;
 
@@ -142,6 +142,16 @@ impl TryFrom<SqlToken> for Highlight {
     }
 }
 
+#[derive(Logos, Debug)]
+#[logos(skip r"[ \t\n]+")]
+enum SqlDef {
+    #[regex("CREATE TABLE [[:alpha:]_][[:alnum:]_]*")]
+    #[regex("CREATE TABLE `.+?`")]
+    #[regex("CREATE VIEW [[:alpha:]_][[:alnum:]_]*")]
+    #[regex("CREATE VIEW `.+?`")]
+    Definition,
+}
+
 #[derive(Debug)]
 pub struct Sql;
 
@@ -151,4 +161,4 @@ impl std::fmt::Display for Sql {
     }
 }
 
-define_syntax!(Sql, SqlToken);
+define_syntax!(Sql, SqlToken, underliner!(SqlDef));
