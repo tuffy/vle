@@ -146,9 +146,9 @@ impl TryFrom<SqlToken> for Highlight {
 #[logos(skip r"[ \t\n]+")]
 enum SqlDef {
     #[regex("CREATE TABLE [[:alpha:]_][[:alnum:]_]*")]
-    #[regex("CREATE TABLE `.+?`")]
+    #[regex("CREATE TABLE `[^`]+`")]
     #[regex("CREATE VIEW [[:alpha:]_][[:alnum:]_]*")]
-    #[regex("CREATE VIEW `.+?`")]
+    #[regex("CREATE VIEW `[^`]+`")]
     Definition,
 }
 
