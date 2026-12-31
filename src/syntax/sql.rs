@@ -85,6 +85,9 @@ enum SqlToken {
     #[regex("CONCAT", ignore(case))]
     #[regex("COUNT", ignore(case))]
     #[regex("AUTOINCREMENT", ignore(case))]
+    #[regex("AUTO_INCREMENT", ignore(case))]
+    #[regex("UNSIGNED", ignore(case))]
+    #[regex("ZEROFILL", ignore(case))]
     Keyword,
     #[regex(r"BIT(\([0-9]+(\s*,\s*[0-9]+)?\))?", ignore(case))]
     #[regex(r"TINYINT(\([0-9]+(\s*,\s*[0-9]+)?\))?", ignore(case))]
